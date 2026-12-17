@@ -1,10 +1,10 @@
 # Business Requirements Document (BRD)
 **Project:** APROAN Supermarket Management System (ASMS)
-**Version:** 0.1 draft | **Author:** _your name_ | **Date:** 2026-12-17
+**Version:** 0.1 draft | **Author:** _Benard Onyango Omoga_ | **Date:** 2026-12-17
 **Related:** [assumptions.md](assumptions.md), [business_rules.md](business_rules.md), [process_flows.md](process_flows.md)
 
 ## 1. Purpose
-Define what the centralized database must do so APROAN can grow from one mini supermarket to a multi-county chain with consistent stock, sales and purchasing records.
+Define what the centralized database must do so APROAN can grow from one mini supermarket to a multi-country chain with consistent stock, sales and purchasing records.
 
 ## 2. Business background and problem
 APROAN trades from one Nairobi CBD outlet. Expansion creates problems that a single-shop workflow cannot handle:
