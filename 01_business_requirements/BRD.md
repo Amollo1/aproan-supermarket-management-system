@@ -54,7 +54,7 @@ Real POS application, hardware integration, live eTIMS or M-Pesa API connections
 | Procurement officer | Suppliers, POs | All locations' POs |
 | Accountant | Supplier invoices, reconciliation | Read finance-related data |
 | Auditor | Verify integrity | Read-only, including audit log |
-| DBA / IT (you) | Maintain database | Admin |
+| DBA / IT (Benard Omoga) | Maintain database | Admin |
 
 ## 6. Functional requirements
 Priority: **M** = must, **S** = should, **C** = could.
