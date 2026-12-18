@@ -1,5 +1,5 @@
 # Logical Model, Module 2: Inventory
-**Status:** Draft for review | **Related:** BRD FR-INV; rules BR-INV; ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0006
+**Status:** Decisions D-07 to D-13 confirmed (accept all recommendations), 2026-12-18 | **Related:** BRD FR-INV; rules BR-INV; ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0006
 **Depends on:** Module 1 (`product`, `location`, `app_user`). Entities from Modules 3 and 4 appear below only as stubs (primary key shown) so the links are visible.
 
 ## 1. How the inventory model works
