@@ -3,7 +3,7 @@
 > Centralized PostgreSQL database for a multi-branch Kenyan supermarket chain.
 > **Fictional client.** All data in this repository is synthetic.
 
-**Status:** Phase 2 (Data modelling) in progress: logical model modules 1 and 2 merged, module 3 in review. Phase 1 verification of Kenyan regulatory items is still open. See the [roadmap](#roadmap).
+**Status:** Phase 2 (Data modelling) in progress: logical model modules 1 to 3 merged, module 4A in review. Phase 1 verification of Kenyan regulatory items is still open. See the [roadmap](#roadmap).
 
 ## Business problem
 APROAN is a mini supermarket in Nairobi CBD planning to grow into a chain (central warehouse plus branches in Nairobi, Kisumu, Siaya, Mombasa and Nakuru). It needs one reliable source of truth for stock, sales, purchasing and customers that works across branches and tolerates unreliable internet.
@@ -36,7 +36,7 @@ Reset everything: `docker compose down -v`.
 |---|---|---|---|
 | 0 | Setup | `v0.0-setup` | Done |
 | 1 | Requirements | `v0.1-requirements` | Drafted, verification open |
-| 2 | Data modelling (conceptual, logical, normalization) | `v0.2-logical-model` | In progress (3 of 5 modules) |
+| 2 | Data modelling (conceptual, logical, normalization) | `v0.2-logical-model` | In progress (modules 1 to 3 done, 4A in review) |
 | 3 | Physical design | `v0.3-physical-model` | |
 | 4 | Implementation (migrations) | `v0.4-schema` | |
 | 5 | Synthetic data | `v0.5-seed-data` | |

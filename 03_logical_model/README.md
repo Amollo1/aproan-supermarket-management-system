@@ -7,11 +7,12 @@ The logical model adds **attributes, keys, cardinality and optionality** but sta
 |---|---|---|
 | 1. Administration and Catalogue | Confirmed | `module1_admin_catalogue.md` |
 | 2. Inventory | Confirmed | `module2_inventory.md` |
-| 3. Procurement | Draft, awaiting review | `module3_procurement.md` |
-| 4. Sales, Payments and Offline Sync | | |
+| 3. Procurement | Confirmed | `module3_procurement.md` |
+| 4A. Sales core (shifts, sales, lines, payments) | Draft, awaiting review | `module4a_sales_core.md` |
+| 4B. Returns, voids, fiscal documents, sync batches | Next | |
 | 5. Customers and Loyalty | | |
 
-Cross-cutting: `normalization_notes.md` (grows with each module), `data_dictionary_module1.md`, `data_dictionary_module2.md` and `data_dictionary_module3.md` (one per module).
+Cross-cutting: `normalization_notes.md` (grows with each module), `data_dictionary_module1.md`, `data_dictionary_module2.md` and `data_dictionary_module3.md` and `data_dictionary_module4a.md` (one per module).
 
 ## Notation
 - **PK** primary key, **FK** foreign key, **UK** unique key (alternate key).
