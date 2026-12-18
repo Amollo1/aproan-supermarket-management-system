@@ -58,3 +58,38 @@ None. A deliberate denormalization appears in Module 4: `sale_item` will copy th
 
 ### Surrogate and natural keys
 Each table has a surrogate `BIGINT` key (ADR-0004) and natural identifiers (`sku`, `barcode`, `location_code`, `username`) as UNIQUE constraints. Natural keys can change or be mistyped; surrogate keys keep foreign keys stable.
+
+---
+## Module 2: Inventory
+
+### The deliberate denormalization: `stock_balance`
+`stock_balance.quantity_on_hand` can always be computed as the sum of `stock_movement.quantity` for the same product, location and batch. Storing it is **controlled redundancy**: the ledger stays the source of truth, and the balance exists for fast point-of-sale reads (ADR-0001). The cost of redundancy is the risk of drift, so we pay for it with three controls: only stored procedures write balances, balances change in the same transaction as the movement, and `v_ledger_reconciliation` plus a test detect any mismatch (BR-INV-03). `avg_unit_cost` is similarly derived from the cost history and stored for speed.
+
+### Where each fact lives (3NF check)
+| Fact | Depends on | Stored in |
+|---|---|---|
+| `expiry_date` | the batch | `batch`, not repeated in balances, movements or transfer lines |
+| `reorder_point` | product **and** location | `reorder_level`, not on `product` (it would differ by branch) |
+| Reason name and approval requirement | the reason | `adjustment_reason`, not repeated on each adjustment |
+| Transfer source, destination, dates | the transfer | `stock_transfer`, not on each line |
+| Product name | the product | `product` only; lines store the key |
+
+### Derived values not stored
+Transfer variance (received minus dispatched) and in-transit quantity are computed in views. Storing them would create an update anomaly whenever a quantity is corrected.
+
+### Controlled redundancy inside `stock_adjustment_item`
+`quantity_change` equals `counted_quantity - system_quantity` whenever both exist. It is stored anyway because adjustments without a count (a damaged pallet) have no counted figure. A CHECK constraint keeps the three columns consistent, rather than removing the column.
+
+### Historical snapshots (not redundancy)
+`stock_movement.unit_cost` records the cost *at that moment*. It will differ from `stock_balance.avg_unit_cost` later, which is the point: the ledger preserves history, the balance shows the present.
+
+### BCNF and keys
+- `batch`: candidate keys `batch_id` and `(product_id, batch_number)`; `expiry_date` depends on both. Passes.
+- `stock_balance`: candidate keys `balance_id` and `(product_id, location_id, batch_id)`. Passes.
+- `reorder_level`: determinant `(product_id, location_id)` is a candidate key. Passes.
+
+### Nullable keys and uniqueness
+`batch_id` is null for non-batch products. In standard SQL, nulls are distinct, so a plain UNIQUE would allow duplicate balance rows. PostgreSQL 15+ provides `UNIQUE NULLS NOT DISTINCT`, which treats nulls as equal. This is a real design reason for targeting PostgreSQL 16.
+
+### What normalization cannot express here
+"Exactly one source per movement", "sign matches movement type" and "source column matches type" are multi-column rules, not functional dependencies. They are enforced with CHECK constraints (BR-INV-14, BR-INV-15).

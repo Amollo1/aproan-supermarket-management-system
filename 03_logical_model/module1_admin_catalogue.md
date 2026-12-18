@@ -1,5 +1,5 @@
 # Logical Model, Module 1: Administration and Catalogue
-**Status:** Draft for review | **Related:** BRD FR-ADM, FR-CAT; rules BR-CAT, BR-SEC; ADR-0003, ADR-0004
+**Status:** Decisions D-01 to D-06 confirmed (accept all recommendations), 2026-12-17 | **Related:** BRD FR-ADM, FR-CAT; rules BR-CAT, BR-SEC; ADR-0003, ADR-0004
 
 ## 1A. Administration
 ```mermaid
