@@ -6,12 +6,12 @@ The logical model adds **attributes, keys, cardinality and optionality** but sta
 | Module | Status | File |
 |---|---|---|
 | 1. Administration and Catalogue | Confirmed | `module1_admin_catalogue.md` |
-| 2. Inventory | Draft, awaiting review | `module2_inventory.md` |
-| 3. Procurement | | |
+| 2. Inventory | Confirmed | `module2_inventory.md` |
+| 3. Procurement | Draft, awaiting review | `module3_procurement.md` |
 | 4. Sales, Payments and Offline Sync | | |
 | 5. Customers and Loyalty | | |
 
-Cross-cutting: `normalization_notes.md` (grows with each module), `data_dictionary_module1.md` and `data_dictionary_module2.md` (one per module).
+Cross-cutting: `normalization_notes.md` (grows with each module), `data_dictionary_module1.md`, `data_dictionary_module2.md` and `data_dictionary_module3.md` (one per module).
 
 ## Notation
 - **PK** primary key, **FK** foreign key, **UK** unique key (alternate key).

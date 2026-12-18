@@ -93,3 +93,41 @@ Transfer variance (received minus dispatched) and in-transit quantity are comput
 
 ### What normalization cannot express here
 "Exactly one source per movement", "sign matches movement type" and "source column matches type" are multi-column rules, not functional dependencies. They are enforced with CHECK constraints (BR-INV-14, BR-INV-15).
+
+---
+## Module 3: Procurement
+
+### Starting point: the paper trail
+A supplier delivery note as one flat row:
+
+| po_number | supplier | supplier_phone | location | product | category | ordered | received | rejected | po_price | invoice_no | invoice_total |
+
+Repeating facts: supplier details on every line, product and category on every line, invoice total on every line of the delivery. Updating a supplier phone number means editing every row ever recorded for that supplier.
+
+### 1NF to 3NF applied
+| Problem | Fix |
+|---|---|
+| Several products per order in one row group | `purchase_order_item`: one row per product per order |
+| Supplier name and phone repeated per order | `supplier` table; orders hold `supplier_id` |
+| Order header facts (supplier, location, dates) repeated on every line | `purchase_order` header and item split |
+| Delivery facts repeated per product received | `goods_receipt` header and `goods_receipt_item` lines |
+| Product name on receipt lines | **Not stored.** `goods_receipt_item` reaches the product through `po_item_id`; storing `product_id` as well would let a receipt line contradict its PO line |
+| `invoice_total` repeated on each delivery line | `supplier_invoice` header; link table to deliveries |
+
+### Historical snapshots, not redundancy
+`purchase_order_item.unit_price` copies the price from `supplier_product` at order time, and `goods_receipt_item.unit_cost` records the actual cost at receipt. Prices change; the value at the time of the transaction is the fact (BR-PRO-10), exactly like `sale_item` will in Module 4.
+
+### Derived values deliberately not stored
+Received, accepted and outstanding quantities per PO line, line totals, fill rate, lead time, matching result, price variance. Each can be recomputed from the documents; storing them would invite update anomalies (ADR-0007).
+
+### Controlled redundancy
+`goods_receipt.location_id` repeats the PO's receiving location. It is kept because Row-Level Security and branch queries need it directly, and consistency is **guaranteed by a composite foreign key** rather than by application code. This is a safe form of denormalization: the database rejects any mismatch.
+
+### Candidate keys and BCNF
+- `purchase_order_item`: candidate keys `po_item_id` and `(purchase_order_id, product_id)`. Passes.
+- `supplier_product`: natural key `(supplier_id, product_id, effective_from)` determines price and lead time. Passes.
+- `supplier_invoice`: candidate keys `supplier_invoice_id` and `(supplier_id, invoice_number)`. Passes.
+- `supplier_invoice_receipt`: composite key `(supplier_invoice_id, goods_receipt_id)` plus UNIQUE on `goods_receipt_id`. Because the GRN alone is already unique, the GRN **determines** the invoice, so the table behaves as a one-to-many relationship stored in a link table. This is kept as a link table on purpose (D-18) so posted GRNs are never updated, and the choice is documented here rather than hidden.
+
+### What normalization cannot express
+"At most one current preferred supplier per product", "no overlapping supplier price periods" and "rejected not above received" are constraint rules (partial unique index, EXCLUDE, CHECK), not functional dependencies.
