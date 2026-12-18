@@ -1,5 +1,5 @@
 # Logical Model, Module 3: Procurement
-**Status:** Draft for review | **Related:** BRD FR-PRO; rules BR-PRO; ADR-0003, ADR-0005, ADR-0006, ADR-0007
+**Status:** Decisions D-14 to D-19 confirmed (accept all recommendations), 2026-12-18 | **Related:** BRD FR-PRO; rules BR-PRO; ADR-0003, ADR-0005, ADR-0006, ADR-0007
 **Depends on:** Module 1 (`product`, `location`, `app_user`) and Module 2 (`batch`, `stock_movement`).
 
 ## 1. How the procurement chain works

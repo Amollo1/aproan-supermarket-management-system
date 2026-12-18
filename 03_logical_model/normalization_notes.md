@@ -131,3 +131,38 @@ Received, accepted and outstanding quantities per PO line, line totals, fill rat
 
 ### What normalization cannot express
 "At most one current preferred supplier per product", "no overlapping supplier price periods" and "rejected not above received" are constraint rules (partial unique index, EXCLUDE, CHECK), not functional dependencies.
+
+---
+## Module 4A: Sales Core
+
+### Starting point: the flat till receipt
+`receipt_no | date | cashier_name | cashier_phone | terminal | branch | county | customer_name | product | category | qty | price | vat_rate | payment_method | mpesa_code | total`
+
+One row per product per payment, repeating everything else. Splitting it gives the usual chain: branch and county (Module 1), cashier (`app_user`), terminal, shift, then `sale` (header), `sale_item` (lines) and `payment` (money), with `payment_method` as reference data.
+
+### Snapshots look like violations but are not
+`sale_item.unit_price`, `tax_rate_percent`, `tax_class_id` and `cost_amount` appear to repeat catalogue data, which a strict 3NF reading would remove. They are kept because the functional dependency "product determines price" only holds **at a point in time**. A past sale's price is a fact about that sale. Normalizing it away would make every historical receipt change whenever a price changes, which is wrong. The test for a legitimate snapshot: *would a later change to the source be wrong to apply to this row?*
+
+### Controlled redundancy (stored but guarded)
+| Value | Derivable from | Why stored | Guard |
+|---|---|---|---|
+| `line_total` | quantity, unit_price, discount | Rounding is a fact on the receipt; reports must agree | CHECK, one rounding function |
+| `tax_amount` | line_total, rate | eTIMS and VAT reports need the exact rounded figure | CHECK |
+| `sale.total_amount` | sum of lines | Daily-sales queries skip 5.5M line rows a year; payments check against it | Procedure plus reconciliation test (BR-SAL-13) |
+| `sale.location_id`, `terminal_id` | shift | Row-Level Security and branch filters without joins | Composite foreign keys |
+| `shift.location_id` | terminal | Same | Composite foreign key |
+
+### Derived values not stored
+Cashier on a sale (via shift), business date of a sale (via shift), change given (tendered − amount), whether a sale was offline (`sync_batch_id` is not null), expected cash and variance per shift, margin, and whether a sale was returned (from 4B return records).
+
+### Nullable attribute worth discussing: `amount_tendered`
+It is meaningful only for cash. A strict design would put it in a `cash_payment` subtype table. Here it stays a nullable column with a rule (BR-SAL-16): one extra table for one column is not worth the joins, and the rule is easy to test. The trade-off is stated openly.
+
+### BCNF and keys
+- `sale`: candidate keys `sale_id`, `client_uuid` and `(terminal_id, receipt_number)`. Everything depends on a key. Passes.
+- `sale_item`: candidate keys `sale_item_id` and `(sale_id, line_number)`. Passes.
+- `shift`: candidate keys `shift_id` and `client_uuid`; `(shift_id, terminal_id, location_id)` is a **superkey** added only to be referenced by the composite foreign key. It adds no new dependency.
+- `payment`: key `payment_id`; the partial unique index on the reference code is a constraint, not a determinant.
+
+### What normalization cannot express
+"One open shift per terminal", "payments sum to the total", "tendered is at least the applied amount for cash only" and "reference required for certain methods" are multi-row or cross-table rules. They are enforced by partial unique indexes, procedures and tests, and recorded as BR-SAL-12 to BR-SAL-17.
