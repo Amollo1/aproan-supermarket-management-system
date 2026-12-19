@@ -1,5 +1,5 @@
 # Logical Model, Module 4A: Sales Core
-**Status:** Draft for review | **Related:** BRD FR-SAL, FR-OFF; rules BR-SAL, BR-OFF; ADR-0002, ADR-0005, ADR-0006, ADR-0008
+**Status:** Decisions D-20 to D-26 confirmed 2026-12-18; D-24 (refunds) is revised by D-27 in module 4B | **Related:** BRD FR-SAL, FR-OFF; rules BR-SAL, BR-OFF; ADR-0002, ADR-0005, ADR-0006, ADR-0008
 **Scope of 4A:** payment methods, shifts, sales, sale lines, payments. **Module 4B (next):** returns and voids, refunds, fiscal documents (eTIMS status) and offline sync batches. Entities from 4B and Module 5 appear here only as stubs.
 **Depends on:** Module 1 (`terminal`, `location`, `app_user`, `product`, `tax_class`, `price_list_version`) and Module 2 (`stock_movement`).
 
@@ -189,6 +189,6 @@ An offline sale takes the same path from step 4 onward, with the stock check rep
 | D-21 | Location on shift and sale | **Stored and guarded by composite foreign keys**, same technique as D-19 | Derive through terminal and shift joins |
 | D-22 | Shifts and offline | Shifts carry `client_uuid` and can be created offline. Reconciliation needs received count = declared count (BR-SAL-23) | Shifts online only (a terminal that restarts offline could not sell) |
 | D-23 | Stored amounts | Store `total_amount`, `line_total`, `tax_amount` and `cost_amount`. They are rounded facts or controlled redundancy with CHECKs and a reconciliation test | Derive totals on demand (slower, and rounding can differ between reports) |
-| D-24 | Payments and refunds | `payment` holds **money in only**. A refund lives on the return (4B), one refund method per return | A payment table with a direction column |
+| D-24 | Payments and refunds | `payment` holds **money in only**. Refunds live with the return (4B). *The "one refund method per return" part is revised by D-27: refunds get their own table* | A payment table with a direction column |
 | D-25 | M-Pesa payer data | **Store the transaction code only, no phone number.** The code reconciles with the M-Pesa statement, and not storing the number minimises personal data. This corrects my earlier suggestion to store a payer reference | Store a masked phone number |
 | D-26 | Cashier on a sale | **Derived from the shift** (one cashier per shift, no shared tills within a shift) | `cashier_id` on every sale |

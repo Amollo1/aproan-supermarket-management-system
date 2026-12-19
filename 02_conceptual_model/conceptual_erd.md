@@ -47,11 +47,16 @@ erDiagram
     PAYMENT_METHOD ||--o{ PAYMENT : type_of
     SALE ||--o{ SALE_RETURN : reversed_by
     SALE_RETURN ||--|{ SALE_RETURN_ITEM : lists
+    SALE_RETURN ||--|{ RETURN_REFUND : refunded_by
+    SALE_RETURN ||--o| FISCAL_DOCUMENT : credited_by
     SALE ||--o| FISCAL_DOCUMENT : documented_by
     SYNC_BATCH |o--o{ SALE : delivered_in
+    SYNC_BATCH ||--|{ SYNC_BATCH_ITEM : contains
     CUSTOMER |o--o{ SALE : buys
     CUSTOMER ||--o{ LOYALTY_TRANSACTION : earns
 ```
+
+*Updated 2026-12-18: Module 4B added `return_refund` and `sync_batch_item` (51 entities).*
 
 ## Entity inventory
 | Module | Entities | Count |
@@ -60,9 +65,9 @@ erDiagram
 | Catalogue | category, brand, unit_of_measure, tax_class, tax_rate, product, product_barcode, price_list_version, product_price | 9 |
 | Inventory | batch, stock_movement, stock_balance, stock_transfer, stock_transfer_item, stock_adjustment, stock_adjustment_item, adjustment_reason, reorder_level, inventory_exception | 10 |
 | Procurement | supplier, supplier_product, purchase_order, purchase_order_item, goods_receipt, goods_receipt_item, supplier_invoice, supplier_invoice_receipt | 8 |
-| Sales | shift, sale, sale_item, payment_method, payment, sale_return, sale_return_item, fiscal_document, sync_batch | 9 |
+| Sales | shift, sale, sale_item, payment_method, payment, sale_return, sale_return_item, return_refund, fiscal_document, sync_batch, sync_batch_item | 11 |
 | Customers | customer, loyalty_transaction | 2 |
-| **Total** | | **49** |
+| **Total** | | **51** |
 
 Many of these are small lookup or link tables. Priority cut list if time runs short is in the Phase 2 notes in `03_logical_model/README.md`.
 
