@@ -166,3 +166,49 @@ It is meaningful only for cash. A strict design would put it in a `cash_payment`
 
 ### What normalization cannot express
 "One open shift per terminal", "payments sum to the total", "tendered is at least the applied amount for cash only" and "reference required for certain methods" are multi-row or cross-table rules. They are enforced by partial unique indexes, procedures and tests, and recorded as BR-SAL-12 to BR-SAL-17.
+
+---
+## Module 4B: Returns, Fiscal Documents and Offline Sync
+
+### Starting point: the paper return slip and the sync log
+Return slip: `return_no | original_receipt | cashier | product | qty | condition | refund_cash | refund_mpesa | mpesa_ref | reason`. Sync log: one text file with a line per item.
+
+### Why a refund table, and why D-24 had to change
+`refund_cash` and `refund_mpesa` are a **repeating group** (a column per method), which fails 1NF and breaks when a new method appears. The first fix, a single `refund_method_id` on the return, fails differently: it states that a return determines *one* method, which is false for a split-payment void. The fact "a return is refunded by several methods, each for an amount" is a one-to-many relationship and needs its own table, `return_refund`. A design assumption, not a typo, was the error, and it was found by testing the model against a real scenario.
+
+### Where each fact lives
+| Fact | Depends on | Stored in |
+|---|---|---|
+| Condition of goods (resaleable or damaged) | the **item**, not the return | `sale_return_item` |
+| Reason code, approver | the return | `sale_return` |
+| Reversal reference per method | the refund row | `return_refund` |
+| Submission status, attempts, reference | the fiscal document | `fiscal_document` |
+| Outcome and flags per item | the received item | `sync_batch_item` |
+
+### Separation by rate of change
+`fiscal_document` is split from `sale` because they change at different speeds: the sale is fixed forever at posting, the submission state changes several times. Keeping them together would force updates to an immutable record. This separation is justified by behaviour over time, not by a functional dependency.
+
+### Controlled redundancy
+| Value | Derivable from | Guard |
+|---|---|---|
+| `refund_amount` and `tax_amount` per line | original line and quantity returned | CHECK, one rounding function (BR-SAL-29) |
+| `sale_return.refund_total` | sum of lines and of refund rows | Procedure plus reconciliation test (BR-SAL-30) |
+| `sale_return.location_id`, `terminal_id` | shift | Composite foreign key |
+| `sync_batch.location_id` | terminal | Composite foreign key |
+
+### Derived, deliberately not stored
+Batch counts by outcome, clock skew per batch (received minus sent), whether a sale was returned or voided, expected cash with refunds, and the time a document spent pending.
+
+### Mutually exclusive foreign keys
+`fiscal_document` (sale or return) and `sync_batch_item` (shift, sale or return) each use several nullable foreign keys with a CHECK that exactly one, or at most one, is set and that it matches the type column. This keeps real referential integrity at the cost of a few null columns (see ADR-0006).
+
+### A deliberate JSON column
+`fiscal_document.response_payload` and `sync_batch_item.payload` hold data we do not control (the tax system's response, a rejected terminal payload). Forcing them into columns before the specification is known would either lose data or require repeated migrations. Stable fields are columns; the rest stays JSON until verified.
+
+### BCNF and keys
+- `sync_batch_item`: candidate keys `sync_batch_item_id` and `(sync_batch_id, item_type, client_uuid)`. Passes.
+- `fiscal_document`: candidate keys `fiscal_document_id`, `sale_id` (where set) and `return_id` (where set). Passes.
+- `sale_return_item`: candidate keys `return_item_id` and `(return_id, sale_item_id)`. Passes.
+
+### What normalization cannot express
+Cumulative return limits, per-method refund limits, "void covers every line in the same shift", and "a rejected item has a payload and no record id" are cross-row or cross-table rules, enforced with procedures, CHECKs and tests (BR-SAL-06, BR-SAL-25, BR-SAL-26, BR-OFF-07).

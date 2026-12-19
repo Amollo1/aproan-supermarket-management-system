@@ -8,11 +8,11 @@ The logical model adds **attributes, keys, cardinality and optionality** but sta
 | 1. Administration and Catalogue | Confirmed | `module1_admin_catalogue.md` |
 | 2. Inventory | Confirmed | `module2_inventory.md` |
 | 3. Procurement | Confirmed | `module3_procurement.md` |
-| 4A. Sales core (shifts, sales, lines, payments) | Draft, awaiting review | `module4a_sales_core.md` |
-| 4B. Returns, voids, fiscal documents, sync batches | Next | |
+| 4A. Sales core (shifts, sales, lines, payments) | Confirmed | `module4a_sales_core.md` |
+| 4B. Returns, voids, fiscal documents, sync batches | Draft, awaiting review | `module4b_returns_fiscal_sync.md` |
 | 5. Customers and Loyalty | | |
 
-Cross-cutting: `normalization_notes.md` (grows with each module), `data_dictionary_module1.md`, `data_dictionary_module2.md` and `data_dictionary_module3.md` and `data_dictionary_module4a.md` (one per module).
+Cross-cutting: `normalization_notes.md` (grows with each module), `data_dictionary_module1.md`, `data_dictionary_module2.md` and `data_dictionary_module3.md` and `data_dictionary_module4a.md` and `data_dictionary_module4b.md` (one per module).
 
 ## Notation
 - **PK** primary key, **FK** foreign key, **UK** unique key (alternate key).
@@ -26,3 +26,6 @@ Cross-cutting: `normalization_notes.md` (grows with each module), `data_dictiona
 3. `stock_adjustment_item` (one product per adjustment)
 4. `adjustment_reason` (use a CHECK list)
 5. `price_list_version` (derive from timestamps; weakens offline traceability, so cut last)
+
+## Entity count
+The model now has **51 entities** (49 planned, plus `return_refund` and `sync_batch_item` added in Module 4B). Cut-list order is unchanged.
