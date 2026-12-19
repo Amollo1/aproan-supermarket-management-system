@@ -1,5 +1,5 @@
 # Logical Model, Module 4B: Returns, Fiscal Documents and Offline Sync
-**Status:** Draft for review | **Related:** BRD FR-SAL-03, FR-SAL-04, FR-SAL-07, FR-OFF; rules BR-SAL, BR-OFF, BR-FIS; ADR-0002, ADR-0008, ADR-0009, ADR-0010
+**Status:** Decisions D-27 to D-33 confirmed (accept all recommendations), 2026-12-19 | **Related:** BRD FR-SAL-03, FR-SAL-04, FR-SAL-07, FR-OFF; rules BR-SAL, BR-OFF, BR-FIS; ADR-0002, ADR-0008, ADR-0009, ADR-0010
 **Depends on:** Module 4A (`sale`, `sale_item`, `shift`, `payment_method`), Module 2 (`stock_movement`), Module 1 (`terminal`, `app_user`).
 
 ## 0. A correction to decision D-24

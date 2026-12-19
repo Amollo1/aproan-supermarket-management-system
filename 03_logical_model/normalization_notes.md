@@ -212,3 +212,41 @@ Batch counts by outcome, clock skew per batch (received minus sent), whether a s
 
 ### What normalization cannot express
 Cumulative return limits, per-method refund limits, "void covers every line in the same shift", and "a rejected item has a payload and no record id" are cross-row or cross-table rules, enforced with procedures, CHECKs and tests (BR-SAL-06, BR-SAL-25, BR-SAL-26, BR-OFF-07).
+
+---
+## Module 5: Customers and Loyalty
+
+### Starting point: the loyalty card sheet
+`card_no | name | phone | email | sms_ok | email_ok | consent_date | points | last_purchase | segment`
+
+### Problems and fixes
+| Problem | Fix |
+|---|---|
+| `sms_ok`, `email_ok` is a repeating group; a new purpose means a new column, and no history of when consent changed | `customer_consent`: one row per customer, purpose and grant |
+| `points` is a value that changes with every transaction and can drift | A ledger (`loyalty_transaction`) with the balance **derived** (ADR-0012) |
+| `last_purchase` is computed from sales | Derived, not stored |
+| `segment` is computed from behaviour | Derived in `v_customer_rfm`, not stored (a stored segment goes stale and then lies) |
+| Earn and redeem rates hard-coded in staff memory or code | `loyalty_rule` with effective dates |
+
+### Why the consent table is the correct normal form
+Consent is a fact about a **customer, a purpose and a time**, so it cannot live as a column of `customer`. A column per purpose breaks 1NF (a repeating group) and loses history. This is the same pattern as `user_role` in Module 1: a many-valued fact gets its own table.
+
+### Snapshots, not redundancy
+`loyalty_transaction.basis_amount` and `loyalty_rule_id` record which spend and which rule produced the points. The points could be recomputed from the sale and the rule, but the rule changes over time and rounding is a fact, so the ledger keeps what actually happened, as `sale_item` keeps price and tax (ADR-0008).
+
+### Derived, deliberately not stored
+Points balance, last activity, segment, points liability, whether a customer is due for anonymisation.
+
+### Mutually exclusive foreign keys
+`loyalty_transaction` has four nullable source keys (`sale_id`, `payment_id`, `return_id`, `return_refund_id`) with a CHECK tying the type to the one required source (BR-CUS-12), the same pattern as ADR-0006.
+
+### Personal data and the keys
+Anonymisation clears personal columns but keeps `customer_id`. This works only because the identifier is a **surrogate key with no personal meaning**; had the phone number been the primary key, anonymising would break every foreign key. That is a concrete reason for the surrogate-key convention in ADR-0004.
+
+### BCNF and keys
+- `customer`: candidate keys `customer_id`, `loyalty_number` and `phone` (where set). Every attribute depends on them. Passes.
+- `customer_consent`: key `consent_id`; `(customer_id, purpose)` is unique only among **active** rows, so it is a partial unique index, not a candidate key. Passes.
+- `loyalty_rule`: key `loyalty_rule_id`; non-overlapping periods are an EXCLUDE constraint. Passes.
+
+### What normalization cannot express
+"Balance enough to redeem", "type, sign and source agree", "no overlapping rule periods" and "one active consent per purpose" are constraint and procedure rules (BR-CUS-04, BR-CUS-08, BR-CUS-12, BR-CUS-13).
